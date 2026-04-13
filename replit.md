@@ -25,3 +25,24 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### AI Digital Circuit Simulator (`artifacts/circuit-simulator`)
+- **Type**: react-vite, frontend-only (no backend)
+- **Preview path**: `/`
+- **Tech**: React + Vite + Tailwind CSS + SVG canvas
+- **Features**:
+  - Natural language prompt parsing → circuit generation
+  - SVG circuit diagram with live signal coloring (cyan glow = HIGH)
+  - Interactive input toggles (click to flip 0/1)
+  - Real-time output evaluation via `evaluateCircuit()`
+  - Full truth table with active-row highlighting
+  - Circuits: Half Adder, Full Adder, AND, OR, XOR, NOT, NAND, NOR, XNOR
+- **Key files**:
+  - `src/lib/circuitEngine.ts` — all logic: types, gate eval, truth table, layout, prompt parser
+  - `src/components/CircuitCanvas.tsx` — SVG circuit diagram renderer
+  - `src/components/TruthTable.tsx` — truth table component
+  - `src/pages/Simulator.tsx` — main simulator page with all state
+  - `src/App.tsx` — root router
+  - `src/index.css` — dark theme with cyan primary, Tailwind CSS v4
