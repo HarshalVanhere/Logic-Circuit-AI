@@ -657,12 +657,23 @@ function HalfWaveRectifierSchematic() {
   );
 }
 
-function PowerSupply5VSchematic() {
+type SchematicProps = { params?: Record<string, string | number> };
+
+function PowerSupplyGenericSchematic({ params }: SchematicProps) {
+  const voltage   = String(params?.voltage   ?? 5);
+  const regulator = String(params?.regulator ?? "LM7805");
+  const acVoltage = String(params?.acVoltage ?? "9V AC");
+  const bulkCap   = String(params?.bulkCap   ?? "1000µF");
+  const voutLabel = `${voltage}V DC`;
+  // Estimated rectified DC before regulator
+  const acNum = parseFloat(acVoltage);
+  const approxDC = isNaN(acNum) ? "~12V DC" : `~${Math.round(acNum * 1.3)}V DC`;
+
   return (
     <svg viewBox="0 0 620 300" className="w-full" style={{ minHeight: 200 }}>
       {/* Transformer */}
       <text x={80} y={40} textAnchor="middle" fontSize={10} fill={C.label} fontWeight={700}>T1</text>
-      <text x={80} y={52} textAnchor="middle" fontSize={8} fill={C.value}>9V AC</text>
+      <text x={80} y={52} textAnchor="middle" fontSize={8} fill={C.value}>{acVoltage}</text>
       <rect x={40} y={60} width={80} height={120} fill="rgba(96,165,250,0.08)" stroke={C.comp} strokeWidth={W} rx={4} />
       <text x={80} y={120} textAnchor="middle" fontSize={9} fill={C.comp} fontWeight={700}>XFMR</text>
       {/* AC in */}
@@ -683,10 +694,10 @@ function PowerSupply5VSchematic() {
       <WH x1={240} y={80} x2={280} />
       <WV x={280} y1={80} y2={200} />
       <WH x1={240} y={200} x2={280} />
-      <Label x={260} y={76} text="~12V DC" color={C.active} size={8} />
+      <Label x={260} y={76} text={approxDC} color={C.active} size={8} />
 
       {/* C1 Filter */}
-      <CapacitorV cx={310} cy={140} ly={50} label="C1" value="1000µF" polar />
+      <CapacitorV cx={310} cy={140} ly={50} label="C1" value={bulkCap} polar />
       <WH x1={280} y={80} x2={310} />
       <WH x1={280} y={200} x2={310} />
       <Dot x={280} y={80} />
@@ -698,8 +709,8 @@ function PowerSupply5VSchematic() {
       <WH x1={310} y={200} x2={400} />
       <Dot x={370} y={80} />
 
-      {/* LM7805 IC */}
-      <IC x={400} y={100} w={80} h={80} label="LM7805" />
+      {/* Voltage Regulator IC — label from params */}
+      <IC x={400} y={100} w={80} h={80} label={regulator} />
       <WH x1={370} y={80} x2={400} />
       <WH x1={370} y={200} x2={480} />
       <Dot x={400} y={200} />
@@ -721,7 +732,7 @@ function PowerSupply5VSchematic() {
 
       {/* Vout label */}
       <WH x1={480} y={80} x2={520} />
-      <Label x={540} y={72} text="5V DC" color={C.active} size={11} weight={800} />
+      <Label x={540} y={72} text={voutLabel} color={C.active} size={11} weight={800} />
       <Label x={540} y={62} text="Vout" color={C.active} size={9} />
 
       {/* Ground */}
@@ -730,66 +741,61 @@ function PowerSupply5VSchematic() {
   );
 }
 
-function RCLowPassSchematic() {
+function RCLowPassSchematic({ params }: SchematicProps) {
+  const R  = String(params?.R  ?? "1 kΩ");
+  const Cv = String(params?.C  ?? "159 nF");
+  const fc = String(params?.fc ?? "1 kHz");
   return (
     <svg viewBox="0 0 460 220" className="w-full" style={{ minHeight: 160 }}>
-      {/* Input signal */}
       <Label x={50} y={100} text="Vin" color={C.active} size={11} weight={700} anchor="end" />
       <WH x1={50} y={98} x2={80} />
 
-      {/* Resistor */}
-      <Resistor cx={148} cy={98} lx={25} label="R1" value="1 kΩ" />
+      <Resistor cx={148} cy={98} lx={25} label="R1" value={R} />
 
-      {/* Junction */}
       <Dot x={240} y={98} />
 
-      {/* Capacitor to ground */}
       <WV x={280} y1={98} y2={138} />
-      <CapacitorV cx={280} cy={162} ly={10} label="C1" value="159 nF" />
+      <CapacitorV cx={280} cy={162} ly={10} label="C1" value={Cv} />
       <WV x={280} y1={178} y2={198} />
       <Ground x={280} y={198} />
 
-      {/* Output */}
       <WH x1={240} y={98} x2={380} />
       <Label x={390} y={102} text="Vout" color={C.active} size={11} weight={700} anchor="start" />
 
-      {/* Frequency annotation */}
-      <rect x={100} y={140} width={200} height={50} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
-      <Label x={200} y={158} text="fc = 1/(2π·R·C) = 1 kHz" color={C.active} size={9} />
-      <Label x={200} y={174} text="Roll-off: −20 dB/decade" color={C.label} size={8} />
+      <rect x={60} y={140} width={260} height={50} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
+      <Label x={190} y={158} text={`fc = 1/(2π·R·C) = ${fc}`} color={C.active} size={9} />
+      <Label x={190} y={174} text="Roll-off: −20 dB/decade" color={C.label} size={8} />
 
-      {/* Ground left */}
       <WV x={60} y1={98} y2={198} />
       <Ground x={60} y={198} />
     </svg>
   );
 }
 
-function RCHighPassSchematic() {
+function RCHighPassSchematic({ params }: SchematicProps) {
+  const R  = String(params?.R  ?? "1 kΩ");
+  const Cv = String(params?.C  ?? "159 nF");
+  const fc = String(params?.fc ?? "1 kHz");
   return (
     <svg viewBox="0 0 460 220" className="w-full" style={{ minHeight: 160 }}>
       <Label x={50} y={100} text="Vin" color={C.active} size={11} weight={700} anchor="end" />
       <WH x1={50} y={98} x2={80} />
 
-      {/* Capacitor in series */}
-      <Capacitor cx={130} cy={98} lx={25} label="C1" value="159 nF" />
+      <Capacitor cx={130} cy={98} lx={25} label="C1" value={Cv} />
 
-      {/* Junction */}
       <Dot x={220} y={98} />
 
-      {/* Resistor to ground */}
       <WV x={220} y1={98} y2={130} />
-      <ResistorV cx={220} cy={165} ly={10} label="R1" value="1 kΩ" />
+      <ResistorV cx={220} cy={165} ly={10} label="R1" value={R} />
       <WV x={220} y1={183} y2={200} />
       <Ground x={220} y={200} />
 
-      {/* Output */}
       <WH x1={220} y={98} x2={380} />
       <Label x={390} y={102} text="Vout" color={C.active} size={11} weight={700} anchor="start" />
 
-      <rect x={80} y={140} width={240} height={50} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
-      <Label x={200} y={158} text="fc = 1/(2π·R·C) = 1 kHz" color={C.active} size={9} />
-      <Label x={200} y={174} text="Blocks DC, passes AC above fc" color={C.label} size={8} />
+      <rect x={60} y={140} width={260} height={50} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
+      <Label x={190} y={158} text={`fc = 1/(2π·R·C) = ${fc}`} color={C.active} size={9} />
+      <Label x={190} y={174} text="Blocks DC, passes AC above fc" color={C.label} size={8} />
 
       <WV x={50} y1={98} y2={200} />
       <Ground x={50} y={200} />
@@ -855,85 +861,74 @@ function BJTAmplifierSchematic() {
   );
 }
 
-function OpAmpInvertingSchematic() {
+function OpAmpInvertingSchematic({ params }: SchematicProps) {
+  const Rin  = String(params?.Rin  ?? "10 kΩ");
+  const Rf   = String(params?.Rf   ?? "100 kΩ");
+  const gain = String(params?.gain ?? "−10");
   return (
     <svg viewBox="0 0 520 280" className="w-full" style={{ minHeight: 190 }}>
-      {/* Input */}
       <Label x={50} y={135} text="Vin" color={C.active} size={11} weight={700} anchor="end" />
       <WH x1={50} y={133} x2={100} />
 
-      {/* Rin */}
-      <Resistor cx={148} cy={133} lx={20} label="Rin" value="10 kΩ" />
+      <Resistor cx={148} cy={133} lx={20} label="Rin" value={Rin} />
 
-      {/* Junction at inverting input */}
       <Dot x={220} y={133} />
       <WH x1={220} y={133} x2={250} />
 
-      {/* Feedback Rf from output back to inverting input */}
       <WH x1={220} y={133} x2={220} />
       <WV x={220} y1={80} y2={133} />
       <WH x1={220} y={80} x2={420} />
-      <Resistor cx={320} cy={80} lx={45} label="Rf" value="100 kΩ" />
+      <Resistor cx={320} cy={80} lx={45} label="Rf" value={Rf} />
       <WV x={420} y1={80} y2={140} />
       <Dot x={420} y={140} />
 
-      {/* Op-Amp */}
       <OpAmp cx={320} cy={155} label="U1" />
 
-      {/* Non-inverting input to ground */}
       <WH x1={250} y={169} x2={240} />
       <WV x={240} y1={169} y2={210} />
       <Ground x={240} y={210} />
 
-      {/* Output */}
       <WH x1={350} y={155} x2={460} />
       <Label x={470} y={159} text="Vout" color={C.active} size={11} weight={700} anchor="start" />
 
-      {/* Supply labels */}
-      <Label x={320} y={100} text="" color={C.supply} size={8} />
-
-      {/* Gain annotation */}
-      <rect x={60} y={220} width={200} height={36} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
-      <Label x={160} y={237} text="Av = −Rf/Rin = −10" color={C.active} size={9} />
-      <Label x={160} y={250} text="180° phase inversion" color={C.label} size={8} />
+      <rect x={60} y={220} width={230} height={36} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
+      <Label x={175} y={237} text={`Av = −Rf/Rin = ${gain}`} color={C.active} size={9} />
+      <Label x={175} y={250} text="180° phase inversion" color={C.label} size={8} />
     </svg>
   );
 }
 
-function OpAmpNonInvertingSchematic() {
+function OpAmpNonInvertingSchematic({ params }: SchematicProps) {
+  const R1   = String(params?.R1   ?? "10 kΩ");
+  const R2   = String(params?.R2   ?? "90 kΩ");
+  const gain = String(params?.gain ?? "10");
   return (
     <svg viewBox="0 0 520 280" className="w-full" style={{ minHeight: 190 }}>
-      {/* Input to non-inverting */}
       <Label x={50} y={168} text="Vin" color={C.active} size={11} weight={700} anchor="end" />
       <WH x1={50} y={166} x2={250} />
 
-      {/* Op-Amp */}
       <OpAmp cx={320} cy={150} label="U1" />
 
-      {/* Feedback: output → R2 → inverting input */}
       <WH x1={350} y={150} x2={430} />
       <Dot x={430} y={150} />
       <WH x1={430} y={150} x2={430} />
       <WV x={430} y1={100} y2={150} />
-      <Resistor cx={340} cy={100} lx={45} label="R2" value="90 kΩ" />
+      <Resistor cx={340} cy={100} lx={45} label="R2" value={R2} />
       <WV x={250} y1={100} y2={136} />
       <WH x1={250} y={100} x2={272} />
       <Dot x={250} y={136} />
 
-      {/* R1 from inverting to ground */}
       <WV x={250} y1={136} y2={180} />
-      <ResistorV cx={250} cy={215} ly={10} label="R1" value="10 kΩ" />
+      <ResistorV cx={250} cy={215} ly={10} label="R1" value={R1} />
       <WV x={250} y1={233} y2={260} />
       <Ground x={250} y={260} />
 
-      {/* Output */}
       <WH x1={430} y={150} x2={480} />
       <Label x={490} y={154} text="Vout" color={C.active} size={11} weight={700} anchor="start" />
 
-      {/* Annotation */}
-      <rect x={60} y={220} width={230} height={36} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
-      <Label x={175} y={237} text="Av = 1 + R2/R1 = 10 (+20 dB)" color={C.active} size={9} />
-      <Label x={175} y={250} text="Non-inverting, high input impedance" color={C.label} size={8} />
+      <rect x={60} y={220} width={260} height={36} rx={6} fill="rgba(0,220,255,0.06)" stroke="rgba(0,220,255,0.2)" strokeWidth={1} />
+      <Label x={190} y={237} text={`Av = 1 + R2/R1 = ${gain}`} color={C.active} size={9} />
+      <Label x={190} y={250} text="Non-inverting, high input impedance" color={C.label} size={8} />
     </svg>
   );
 }
@@ -993,14 +988,17 @@ function AudioAmpSchematic() {
   );
 }
 
-function Timer555Schematic() {
+function Timer555Schematic({ params }: SchematicProps) {
+  const R1v  = String(params?.R1   ?? "1 kΩ");
+  const R2v  = String(params?.R2   ?? "10 kΩ");
+  const C1v  = String(params?.C1   ?? "10 µF");
+  const freq = String(params?.freq ?? "6.6 Hz");
+  const duty = String(params?.duty ?? "52%");
   return (
     <svg viewBox="0 0 520 300" className="w-full" style={{ minHeight: 200 }}>
-      {/* 555 IC */}
       <IC x={200} y={80} w={130} h={140} label="NE555" />
       <text x={265} y={120} textAnchor="middle" fontSize={8} fill={C.value}>Timer IC</text>
 
-      {/* Pin labels */}
       <text x={196} y={104} textAnchor="end" fontSize={8} fill={C.label}>VCC(8)</text>
       <text x={196} y={120} textAnchor="end" fontSize={8} fill={C.label}>DIS(7)</text>
       <text x={196} y={136} textAnchor="end" fontSize={8} fill={C.label}>THR(6)</text>
@@ -1010,33 +1008,28 @@ function Timer555Schematic() {
       <text x={334} y={130} textAnchor="start" fontSize={8} fill={C.label}>OUT(3)</text>
       <text x={334} y={154} textAnchor="start" fontSize={8} fill={C.label}>RST(4)</text>
 
-      {/* VCC */}
       <VCC x={265} y={55} label="+9V" />
       <WV x={265} y1={65} y2={80} />
       <WH x1={200} y={103} x2={265} />
       <Dot x={265} y={80} />
 
-      {/* R1 between VCC and discharge */}
-      <ResistorV cx={120} cy={105} ly={5} label="R1" value="1kΩ" />
+      <ResistorV cx={120} cy={105} ly={5} label="R1" value={R1v} />
       <WH x1={120} y={80} x2={265} />
       <WH x1={120} y={128} x2={200} />
       <WV x={120} y1={80} y2={87} />
       <Dot x={120} y={80} />
       <Dot x={120} y={128} />
 
-      {/* R2 between discharge and threshold */}
-      <ResistorV cx={120} cy={155} ly={5} label="R2" value="10kΩ" />
+      <ResistorV cx={120} cy={155} ly={5} label="R2" value={R2v} />
       <WH x1={120} y={135} x2={200} />
       <WH x1={120} y={175} x2={200} />
 
-      {/* C1 timing capacitor */}
-      <CapacitorV cx={120} cy={210} ly={15} label="C1" value="10µF" polar />
+      <CapacitorV cx={120} cy={210} ly={15} label="C1" value={C1v} polar />
       <WH x1={120} y={175} x2={120} />
       <WH x1={120} y={152} x2={200} />
       <WH x1={120} y={230} x2={200} />
       <Dot x={120} y={175} />
 
-      {/* Ground */}
       <WV x={120} y1={225} y2={260} />
       <WH x1={120} y={260} x2={265} />
       <Ground x={200} y={260} />
@@ -1044,17 +1037,15 @@ function Timer555Schematic() {
       <WV x={200} y1={183} y2={260} />
       <Dot x={200} y={260} />
 
-      {/* C2 control voltage bypass */}
       <CapacitorV cx={170} cy={168} ly={8} label="C2" value="10nF" />
       <WH x1={170} y={160} x2={200} />
       <WH x1={170} y={180} x2={200} />
 
-      {/* Output */}
       <WH x1={330} y={128} x2={400} />
-      <Label x={410} y={132} text="Output" color={C.active} size={10} weight={700} anchor="start" />
-      <Label x={410} y={145} text="~6.6 Hz square wave" color={C.label} size={8} anchor="start" />
+      <Label x={410} y={128} text="Output" color={C.active} size={10} weight={700} anchor="start" />
+      <Label x={410} y={141} text={`${freq} square`} color={C.label} size={8} anchor="start" />
+      <Label x={410} y={153} text={`Duty: ${duty}`} color={C.label} size={8} anchor="start" />
 
-      {/* Reset to VCC */}
       <WH x1={330} y={152} x2={360} />
       <WV x={360} y1={80} y2={152} />
       <WH x1={265} y={80} x2={360} />
@@ -1277,11 +1268,12 @@ function ColpittsSchematic() {
 
 // ─── Schematic Router ─────────────────────────────────────────────────────────
 
-const SCHEMATICS: Record<string, React.FC> = {
+const SCHEMATICS: Record<string, React.FC<SchematicProps>> = {
   bridge_rectifier:    BridgeRectifierSchematic,
   half_wave_rectifier: HalfWaveRectifierSchematic,
-  power_supply_5v:     PowerSupply5VSchematic,
-  power_supply_12v:    PowerSupply5VSchematic, // same topology, different values
+  power_supply_5v:     PowerSupplyGenericSchematic,
+  power_supply_12v:    PowerSupplyGenericSchematic,
+  power_supply_generic: PowerSupplyGenericSchematic,
   rc_lowpass:          RCLowPassSchematic,
   rc_highpass:         RCHighPassSchematic,
   bjt_amplifier:       BJTAmplifierSchematic,
@@ -1298,9 +1290,10 @@ const SCHEMATICS: Record<string, React.FC> = {
 
 interface AnalogSchematicProps {
   schematicType: string;
+  params?: Record<string, string | number>;
 }
 
-export default function AnalogSchematic({ schematicType }: AnalogSchematicProps) {
+export default function AnalogSchematic({ schematicType, params }: AnalogSchematicProps) {
   const SchematicComponent = SCHEMATICS[schematicType];
   if (!SchematicComponent) {
     return (
@@ -1311,7 +1304,7 @@ export default function AnalogSchematic({ schematicType }: AnalogSchematicProps)
   }
   return (
     <div className="w-full overflow-x-auto">
-      <SchematicComponent />
+      <SchematicComponent params={params} />
     </div>
   );
 }

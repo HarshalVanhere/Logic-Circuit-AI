@@ -390,7 +390,10 @@ export default function Simulator() {
               {/* Schematic */}
               <div className="rounded-xl border border-border/60 bg-[#0c1424] p-4">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Circuit Schematic</p>
-                <AnalogSchematic schematicType={result.circuit.schematicType} />
+                <AnalogSchematic
+                  schematicType={result.circuit.schematicType}
+                  params={result.circuit.schematicParams}
+                />
               </div>
 
               {/* Waveform indicator */}
